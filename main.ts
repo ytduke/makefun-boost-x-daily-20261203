@@ -71,6 +71,22 @@ try {
   fail(`could not copy POSTS.json to ${OUTPUT_DIR}: ${err.message}`);
 }
 
+// Second pass: verify the copy we just wrote matches the input exactly,
+// so a truncated or failed copy never looks like a success.
+let copied;
+try {
+  copied = readFileSync(join(OUTPUT_DIR, 'POSTS.json'), 'utf8');
+} catch (err) {
+  fail(`could not read back ${join(OUTPUT_DIR, 'POSTS.json')}: ${err.message}`);
+}
+if (copied !== raw) {
+  fail('copied POSTS.json does not match the input');
+}
+const copiedData = JSON.parse(copied);
+if (copiedData.posts.length !== data.posts.length) {
+  fail('copied POSTS.json has a different post count');
+}
+
 console.log(`bounty: ${BOUNTY}`);
 console.log(`pool floor: ${POOL_FLOOR}`);
 console.log(`play code: ${PLAY_CODE}`);
